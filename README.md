@@ -4,9 +4,11 @@ Solves the 2D heat equation on the unit square with the explicit 5-point scheme,
 in three versions: serial, 1D strips and 2D blocks (MPI). The parallel versions give
 exactly the same result as the serial one.
 
-Team: Robin Ghassibeh (231463)
-      Michel Abou Rahal (230952)
-      Elio Maroun (230316)
+Team:
+
+- Robin Ghassibeh (231463)
+- Michel Abou Rahal (230952)
+- Elio Maroun (230316)
 
 
 ## What you need
@@ -103,7 +105,7 @@ The --out file holds the full (N+1) x (N+1) grid as raw little-endian doubles, r
 | run_perf.sh | strong and weak scaling runs on the cluster (Part 4) |
 | analyze_perf.py | performance model, plots and tables for Part 4 |
 | math_tasks.py | computed results of the background-notes Tasks 3.2(c), 3.5, 4.1 and 6.7 |
-| demo.sh, demo.ps1 | live demo: run case 1 or 2 on the 3 VMs, check it against serial, show the heat map |
+| demo.sh, demo.ps1, plot_demo.py, demo_window.py | live demo: run case 1 or 2 on the 3 VMs, check it against serial, show the heat map with the part of each process |
 
 The shell scripts run on heat-robin as user mpi and use the path /home/mpi/heat-mpi and our
 VM names. Change these at the top of a script to use it elsewhere.
@@ -120,6 +122,11 @@ The arguments are: case, N, P, final time, strips or blocks. The script shows ho
 processes run on each VM, runs the case, checks that the result is identical to the serial
 version, and opens the heat map. With the defaults it takes about 30 seconds.
 
+There is also a small window with the same demo: choose case, N, P and the split and press Run.
+For N above 64 it uses a shorter final time, so a run does not take much longer.
+
+    python scripts\demo_window.py
+
 
 ## Results
 
@@ -131,6 +138,6 @@ All raw outputs, tables and plots are in results/:
 - unstable: instability experiment
 - compare: serial vs parallel checks
 - heatmaps: heat maps
-- demo: pictures from the demo runs
+- demo: pictures made by the demo runs (not kept in Git)
 - perf: baseline, scaling runs and the analysis (perf/run_20261119/analysis)
 - math_tasks: tables and plots of the background-notes Tasks

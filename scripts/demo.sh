@@ -26,16 +26,17 @@ MPI=(mpirun -np "$P" --hostfile "$OUT/hosts" --map-by node
 NAME=case${C}_N${N}_P${P}_${D}
 
 echo "== Processes per VM"
-"${MPI[@]}" hostname < /dev/null | sort | uniq -c
+"${MPI[@]}" "$ROOT/build/hello_mpi" < /dev/null > "$OUT/ranks.txt"
+awk '{print $NF}' "$OUT/ranks.txt" | sort | uniq -c
 
 echo "== Running case $C, N=$N, P=$P, T=$T, $D"
-"${MPI[@]}" "$BIN" --case "$C" --N "$N" --T "$T" --decomp "$D" --out "$OUT/$NAME.bin" < /dev/null
+"${MPI[@]}" "$BIN" --case "$C" --N "$N" --T "$T" --decomp "$D" --out "$OUT/$NAME.bin" < /dev/null | tee "$OUT/run.txt"
 
 echo "== Same result as the serial version?"
 "$BIN" --case "$C" --N "$N" --T "$T" --decomp serial --out "$OUT/serial.bin" > /dev/null
-if cmp -s "$OUT/serial.bin" "$OUT/$NAME.bin"; then echo "yes, identical"; else echo "NO, different"; fi
+if cmp -s "$OUT/serial.bin" "$OUT/$NAME.bin"; then SAME=yes; echo "yes, identical"; else SAME=no; echo "NO, different"; fi
 rm -f "$OUT/serial.bin"
 
 echo "== Heat map"
-python3 "$ROOT/scripts/plot_field.py" "$OUT/$NAME.bin" "$N" "$OUT/$NAME.png" \
-    "case $C, N = $N, P = $P ($D), t = $T"
+python3 "$ROOT/scripts/plot_demo.py" "$OUT/$NAME.bin" "$N" "$OUT/$NAME.png" \
+    "$OUT/ranks.txt" "$OUT/run.txt" "$SAME"

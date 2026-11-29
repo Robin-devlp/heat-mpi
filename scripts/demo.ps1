@@ -11,13 +11,15 @@ param(
 )
 $env:Path = [Environment]::GetEnvironmentVariable('Path', 'Machine') + ';' + [Environment]::GetEnvironmentVariable('Path', 'User')
 
-multipass exec heat-robin -- sudo -iu mpi bash /home/mpi/heat-mpi/scripts/demo.sh $Case $N $P $T $Decomp
+# "$null |" gives multipass an empty input, so it never waits for a key press
+$null | multipass exec heat-robin -- sudo -iu mpi bash /home/mpi/heat-mpi/scripts/demo.sh $Case $N $P $T $Decomp
 if ($LASTEXITCODE -ne 0) { Write-Host "The run failed."; exit 1 }
 
 # copy the picture to this laptop and open it
 $name = "case${Case}_N${N}_P${P}_${Decomp}.png"
-multipass exec heat-robin -- sudo install -m 644 /home/mpi/heat-mpi/results/demo/$name /tmp/$name
+$null | multipass exec heat-robin -- sudo install -m 644 /home/mpi/heat-mpi/results/demo/$name /tmp/$name
 $dest = Join-Path $PSScriptRoot "..\results\demo"
 New-Item -ItemType Directory -Force $dest | Out-Null
-multipass transfer heat-robin:/tmp/$name "$dest\$name" 2>$null
+$null | multipass transfer heat-robin:/tmp/$name "$dest\$name" 2>$null
 Start-Process "$dest\$name"
+exit 0
